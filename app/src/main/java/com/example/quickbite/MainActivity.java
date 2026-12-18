@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 
-    private EditText etUsername, etPassword;
+    private EditText etUsername, etStudentId, etPassword;
     private Button btnLogin;
 
     @Override
@@ -18,19 +18,21 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         etUsername = findViewById(R.id.etUsername);
+        etStudentId = findViewById(R.id.etStudentId);
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
 
         btnLogin.setOnClickListener(v -> {
-            String username = etUsername.getText().toString().trim();
+            String name = etUsername.getText().toString().trim();
+            String studentId = etStudentId.getText().toString().trim();
             String password = etPassword.getText().toString().trim();
 
-            if (username.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Nama dan Password wajib diisi!", Toast.LENGTH_SHORT).show();
+            if (name.isEmpty() || studentId.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Full Name, Student ID, and Password are required!", Toast.LENGTH_SHORT).show();
             } else {
-                // Pindah ke OrderActivity menggunakan Intent
+                // Move to OrderActivity using Intent
                 Intent intent = new Intent(MainActivity.this, OrderActivity.class);
-                intent.putExtra("CUSTOMER_NAME", username);
+                intent.putExtra("CUSTOMER_NAME", name + " (" + studentId + ")");
                 startActivity(intent);
             }
         });

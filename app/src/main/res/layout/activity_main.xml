@@ -1,56 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
     android:padding="24dp"
-    android:background="#FFFDF9">
+    android:background="#FFF8F1">
 
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="QuickBite Canteen"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:textColor="#E65100"
-        android:layout_marginBottom="8dp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Login untuk mulai memesan makanan"
-        android:textSize="14sp"
-        android:textColor="#666666"
-        android:layout_marginBottom="32dp" />
-
-    <EditText
-        android:id="@+id/etUsername"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Masukkan Nama / NIM"
-        android:inputType="textPersonName"
-        android:padding="14dp"
-        android:background="@android:drawable/edit_text"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:text="🍽️"
+        android:textSize="36sp"
+        android:gravity="center"
+        android:background="@drawable/bg_card"
+        android:elevation="4dp"
         android:layout_marginBottom="16dp" />
 
-    <EditText
-        android:id="@+id/etPassword"
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="QuickBite"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        android:textColor="#E65100" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Order canteen food without the queue"
+        android:textSize="14sp"
+        android:textColor="#757575"
+        android:layout_marginBottom="28dp" />
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Masukkan Password / PIN"
-        android:inputType="textPassword"
-        android:padding="14dp"
-        android:background="@android:drawable/edit_text"
-        android:layout_marginBottom="24dp" />
+        android:orientation="vertical"
+        android:padding="22dp"
+        android:background="@drawable/bg_card"
+        android:elevation="4dp">
 
-    <Button
-        android:id="@+id/btnLogin"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="LOGIN"
-        android:textStyle="bold"
-        android:backgroundTint="#E65100"
-        android:textColor="#FFFFFF" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Full Name"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#212121"
+            android:layout_marginBottom="6dp" />
+
+        <EditText
+            android:id="@+id/etUsername"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:hint="e.g., Christal"
+            android:inputType="textPersonName"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_input"
+            android:textSize="14sp"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Student ID"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#212121"
+            android:layout_marginBottom="6dp" />
+
+        <EditText
+            android:id="@+id/etStudentId"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:hint="e.g., 2601234567"
+            android:inputType="number"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_input"
+            android:textSize="14sp"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Password / PIN"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#212121"
+            android:layout_marginBottom="6dp" />
+
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:hint="Enter your password"
+            android:inputType="textPassword"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_input"
+            android:textSize="14sp"
+            android:layout_marginBottom="22dp" />
+
+        <Button
+            android:id="@+id/btnLogin"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="SIGN IN"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#E65100"
+            app:cornerRadius="16dp" />
+
+    </LinearLayout>
 
 </LinearLayout>
