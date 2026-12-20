@@ -1,18 +1,25 @@
 package com.example.quickbite;
 
 public class OrderModel {
+
     private String orderId;
     private String customerName;
     private String foodMenu;
-    private String diningOption; // Dine-in / Takeaway
-    private String extraNotes;   // Checkbox tambahan (Extra Pedas, dll)
-    private int quantity;        // Dari SeekBar (1-10 porsi)
+    private String diningOption;
+    private String extraNotes;
+    private int quantity;
 
-    // Empty constructor wajib untuk Firebase Realtime Database
     public OrderModel() {
     }
 
-    public OrderModel(String orderId, String customerName, String foodMenu, String diningOption, String extraNotes, int quantity) {
+    public OrderModel(
+            String orderId,
+            String customerName,
+            String foodMenu,
+            String diningOption,
+            String extraNotes,
+            int quantity
+    ) {
         this.orderId = orderId;
         this.customerName = customerName;
         this.foodMenu = foodMenu;
@@ -21,21 +28,51 @@ public class OrderModel {
         this.quantity = quantity;
     }
 
-    public String getOrderId() { return orderId; }
-    public void setOrderId(String orderId) { this.orderId = orderId; }
+    public String getOrderId() {
+        return orderId;
+    }
 
-    public String getCustomerName() { return customerName; }
-    public void setCustomerName(String customerName) { this.customerName = customerName; }
+    public void setOrderId(String orderId) {
+        this.orderId = orderId;
+    }
 
-    public String getFoodMenu() { return foodMenu; }
-    public void setFoodMenu(String foodMenu) { this.foodMenu = foodMenu; }
+    public String getCustomerName() {
+        return customerName;
+    }
 
-    public String getDiningOption() { return diningOption; }
-    public void setDiningOption(String diningOption) { this.diningOption = diningOption; }
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
 
-    public String getExtraNotes() { return extraNotes; }
-    public void setExtraNotes(String extraNotes) { this.extraNotes = extraNotes; }
+    public String getFoodMenu() {
+        return foodMenu;
+    }
 
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
+    public void setFoodMenu(String foodMenu) {
+        this.foodMenu = foodMenu;
+    }
+
+    public String getDiningOption() {
+        return diningOption;
+    }
+
+    public void setDiningOption(String diningOption) {
+        this.diningOption = diningOption;
+    }
+
+    public String getExtraNotes() {
+        return extraNotes;
+    }
+
+    public void setExtraNotes(String extraNotes) {
+        this.extraNotes = extraNotes;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
 }

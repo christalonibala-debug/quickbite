@@ -1,27 +1,32 @@
 package com.example.quickbite;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
+
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class ListActivity extends AppCompatActivity {
 
     private RecyclerView rvOrders;
-    private Button btnBackToOrder;
-    private OrderAdapter orderAdapter;
+    private LinearLayout emptyState;
+    private OrderAdapter adapter;
     private List<OrderModel> orderList;
-    private DatabaseReference databaseOrders;
+
+    private FirebaseFirestore db;
+    private ListenerRegistration ordersListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,34 +34,124 @@ public class ListActivity extends AppCompatActivity {
         setContentView(R.layout.activity_list);
 
         rvOrders = findViewById(R.id.rvOrders);
-        btnBackToOrder = findViewById(R.id.btnBackToOrder);
+        emptyState = findViewById(R.id.emptyState);
 
-        rvOrders.setLayoutManager(new LinearLayoutManager(this));
+        db = FirebaseFirestore.getInstance();
+
         orderList = new ArrayList<>();
-        databaseOrders = FirebaseDatabase.getInstance("https://quickbite-abdf3-default-rtdb.asia-southeast1.firebasedatabase.app").getReference("orders");
 
-        orderAdapter = new OrderAdapter(this, orderList, databaseOrders);
-        rvOrders.setAdapter(orderAdapter);
+        adapter = new OrderAdapter(
+                orderList,
+                new OrderAdapter.OnOrderActionListener() {
 
-        databaseOrders.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                orderList.clear();
-                for (DataSnapshot postSnapshot : snapshot.getChildren()) {
-                    OrderModel order = postSnapshot.getValue(OrderModel.class);
-                    if (order != null) {
-                        orderList.add(order);
+                    @Override
+                    public void onEdit(OrderModel order) {
+
+                        Intent intent = new Intent(
+                                ListActivity.this,
+                                OrderActivity.class
+                        );
+
+                        intent.putExtra("orderId", order.getOrderId());
+                        intent.putExtra("customerName", order.getCustomerName());
+                        intent.putExtra("foodMenu", order.getFoodMenu());
+                        intent.putExtra("diningOption", order.getDiningOption());
+                        intent.putExtra("extraNotes", order.getExtraNotes());
+                        intent.putExtra("quantity", order.getQuantity());
+
+                        startActivity(intent);
+                    }
+
+                    @Override
+                    public void onDelete(OrderModel order) {
+
+                        if (order.getOrderId() == null) {
+                            return;
+                        }
+
+                        db.collection("orders")
+                                .document(order.getOrderId())
+                                .delete()
+                                .addOnSuccessListener(unused ->
+                                        Toast.makeText(
+                                                ListActivity.this,
+                                                "Order deleted",
+                                                Toast.LENGTH_SHORT
+                                        ).show()
+                                )
+                                .addOnFailureListener(e ->
+                                        Toast.makeText(
+                                                ListActivity.this,
+                                                "Failed to delete: " + e.getMessage(),
+                                                Toast.LENGTH_LONG
+                                        ).show()
+                                );
                     }
                 }
-                orderAdapter.notifyDataSetChanged();
-            }
+        );
 
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(ListActivity.this, "Failed to load data: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        });
+        rvOrders.setLayoutManager(new LinearLayoutManager(this));
+        rvOrders.setAdapter(adapter);
+    }
 
-        btnBackToOrder.setOnClickListener(v -> finish());
+    @Override
+    protected void onStart() {
+        super.onStart();
+        loadOrders();
+    }
+
+    private void loadOrders() {
+
+        ordersListener = db.collection("orders")
+                .addSnapshotListener((snapshots, error) -> {
+
+                    if (error != null) {
+                        Toast.makeText(
+                                ListActivity.this,
+                                "Failed to load orders: " + error.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show();
+                        return;
+                    }
+
+                    if (snapshots == null) {
+                        return;
+                    }
+
+                    orderList.clear();
+
+                    for (DocumentSnapshot document : snapshots.getDocuments()) {
+
+                        OrderModel order = document.toObject(OrderModel.class);
+
+                        if (order != null) {
+                            if (order.getOrderId() == null) {
+                                order.setOrderId(document.getId());
+                            }
+
+                            orderList.add(order);
+                        }
+                    }
+
+                    adapter.notifyDataSetChanged();
+
+                    if (orderList.isEmpty()) {
+                        emptyState.setVisibility(View.VISIBLE);
+                        rvOrders.setVisibility(View.GONE);
+                    } else {
+                        emptyState.setVisibility(View.GONE);
+                        rvOrders.setVisibility(View.VISIBLE);
+                    }
+                });
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+
+        if (ordersListener != null) {
+            ordersListener.remove();
+            ordersListener = null;
+        }
     }
 }

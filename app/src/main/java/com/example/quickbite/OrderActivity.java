@@ -2,107 +2,246 @@ package com.example.quickbite;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class OrderActivity extends AppCompatActivity {
 
-    private TextView tvWelcome, tvQuantityLabel;
-    private Spinner spFoodMenu;
-    private RadioGroup rgDiningOption;
-    private CheckBox cbSpicy, cbCutlery;
-    private SeekBar sbQuantity;
-    private EditText etCustomNote;
-    private Button btnSubmitOrder, btnViewOrders;
+    EditText etCustomerName, etOrderNotes;
+    Spinner spinnerMenu;
+    RadioGroup rgPortion;
+    CheckBox cbExtraCheese;
+    SeekBar seekBarQuantity;
+    TextView tvQuantity;
+    Button btnPlaceOrder;
 
-    private DatabaseReference databaseOrders;
-    private String customerName = "Student";
-    private int selectedQuantity = 1;
+    FirebaseFirestore db;
+
+    String editingOrderId = null;
+
+    String[] menuItems = {
+            "Chicken Burger",
+            "Beef Burger",
+            "French Fries",
+            "Chicken Rice",
+            "Fried Chicken",
+            "Iced Tea"
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_order);
 
-        databaseOrders = FirebaseDatabase.getInstance("https://quickbite-abdf3-default-rtdb.asia-southeast1.firebasedatabase.app").getReference("orders");
+        etCustomerName = findViewById(R.id.etCustomerName);
+        etOrderNotes = findViewById(R.id.etOrderNotes);
+        spinnerMenu = findViewById(R.id.spinnerMenu);
+        rgPortion = findViewById(R.id.rgPortion);
+        cbExtraCheese = findViewById(R.id.cbExtraCheese);
+        seekBarQuantity = findViewById(R.id.seekBarQuantity);
+        tvQuantity = findViewById(R.id.tvQuantity);
+        btnPlaceOrder = findViewById(R.id.btnPlaceOrder);
 
-        if (getIntent().hasExtra("CUSTOMER_NAME")) {
-            customerName = getIntent().getStringExtra("CUSTOMER_NAME");
-        }
+        db = FirebaseFirestore.getInstance();
 
-        tvWelcome = findViewById(R.id.tvWelcome);
-        tvQuantityLabel = findViewById(R.id.tvQuantityLabel);
-        spFoodMenu = findViewById(R.id.spFoodMenu);
-        rgDiningOption = findViewById(R.id.rgDiningOption);
-        cbSpicy = findViewById(R.id.cbSpicy);
-        cbCutlery = findViewById(R.id.cbCutlery);
-        sbQuantity = findViewById(R.id.sbQuantity);
-        etCustomNote = findViewById(R.id.etCustomNote);
-        btnSubmitOrder = findViewById(R.id.btnSubmitOrder);
-        btnViewOrders = findViewById(R.id.btnViewOrders);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                menuItems
+        );
 
-        tvWelcome.setText("Hello, " + customerName + "!");
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
 
-        String[] menus = {"Special Fried Rice", "Crispy Spicy Chicken", "Chicken Noodle Soup", "Soto Chicken Rice", "Iced Sweet Tea"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, menus);
-        spFoodMenu.setAdapter(adapter);
+        spinnerMenu.setAdapter(adapter);
 
-        sbQuantity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                selectedQuantity = (progress < 1) ? 1 : progress;
-                tvQuantityLabel.setText("Quantity: " + selectedQuantity);
-            }
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {}
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {}
-        });
+        seekBarQuantity.setProgress(0);
+        tvQuantity.setText("1 item");
 
-        btnSubmitOrder.setOnClickListener(v -> saveOrderToFirebase());
+        seekBarQuantity.setOnSeekBarChangeListener(
+                new SeekBar.OnSeekBarChangeListener() {
+                    @Override
+                    public void onProgressChanged(
+                            SeekBar seekBar,
+                            int progress,
+                            boolean fromUser
+                    ) {
+                        tvQuantity.setText((progress + 1) + " item(s)");
+                    }
 
-        btnViewOrders.setOnClickListener(v -> {
-            Intent intent = new Intent(OrderActivity.this, ListActivity.class);
-            startActivity(intent);
-        });
+                    @Override
+                    public void onStartTrackingTouch(SeekBar seekBar) {}
+
+                    @Override
+                    public void onStopTrackingTouch(SeekBar seekBar) {}
+                }
+        );
+
+        loadOrderForEditing();
+
+        btnPlaceOrder.setOnClickListener(v -> saveOrder());
     }
 
-    private void saveOrderToFirebase() {
-        Toast.makeText(this, "Sending to Firebase...", Toast.LENGTH_SHORT).show();
+    private void loadOrderForEditing() {
 
-        String foodMenu = spFoodMenu.getSelectedItem().toString();
-        int selectedRadioId = rgDiningOption.getCheckedRadioButtonId();
-        RadioButton rbSelected = findViewById(selectedRadioId);
-        String diningOption = rbSelected.getText().toString();
+        Intent intent = getIntent();
 
-        StringBuilder notesBuilder = new StringBuilder();
-        if (cbSpicy.isChecked()) notesBuilder.append("Extra Spicy, ");
-        if (cbCutlery.isChecked()) notesBuilder.append("Include Cutlery, ");
-        String customNote = etCustomNote.getText().toString().trim();
-        if (!customNote.isEmpty()) notesBuilder.append(customNote);
+        editingOrderId = intent.getStringExtra("orderId");
 
-        String finalNotes = notesBuilder.length() > 0 ? notesBuilder.toString() : "Standard";
-
-        String id = databaseOrders.push().getKey();
-        OrderModel order = new OrderModel(id, customerName, foodMenu, diningOption, finalNotes, selectedQuantity);
-
-        if (id != null) {
-            databaseOrders.child(id).setValue(order)
-                    .addOnSuccessListener(aVoid -> Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_LONG).show())
-                    .addOnFailureListener(e -> Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
-        } else {
-            Toast.makeText(this, "Error: Generated ID is null", Toast.LENGTH_LONG).show();
+        if (editingOrderId == null) {
+            btnPlaceOrder.setText("Place Order");
+            return;
         }
+
+        btnPlaceOrder.setText("Update Order");
+
+        String customerName = intent.getStringExtra("customerName");
+        String foodMenu = intent.getStringExtra("foodMenu");
+        String portion = intent.getStringExtra("diningOption");
+        String extraNotes = intent.getStringExtra("extraNotes");
+        int quantity = intent.getIntExtra("quantity", 1);
+
+        etCustomerName.setText(customerName);
+
+        for (int i = 0; i < menuItems.length; i++) {
+            if (menuItems[i].equals(foodMenu)) {
+                spinnerMenu.setSelection(i);
+                break;
+            }
+        }
+
+        if ("Large".equalsIgnoreCase(portion)) {
+            rgPortion.check(R.id.rbLarge);
+        } else {
+            rgPortion.check(R.id.rbRegular);
+        }
+
+        if (extraNotes != null) {
+
+            cbExtraCheese.setChecked(
+                    extraNotes.contains("Extra Cheese: Yes")
+            );
+
+            String notes = "";
+
+            if (extraNotes.contains("Notes: ")) {
+                notes = extraNotes.substring(
+                        extraNotes.indexOf("Notes: ") + 7
+                );
+
+                if (notes.equals("None")) {
+                    notes = "";
+                }
+            }
+
+            etOrderNotes.setText(notes);
+        }
+
+        int progress = Math.max(0, Math.min(quantity - 1, 9));
+        seekBarQuantity.setProgress(progress);
+        tvQuantity.setText(quantity + " item(s)");
+    }
+
+    private void saveOrder() {
+
+        String customerName = etCustomerName.getText().toString().trim();
+
+        if (customerName.isEmpty()) {
+            etCustomerName.setError("Please enter your name");
+            etCustomerName.requestFocus();
+            return;
+        }
+
+        String selectedMenu = spinnerMenu.getSelectedItem().toString();
+
+        String portion = rgPortion.getCheckedRadioButtonId() == R.id.rbLarge
+                ? "Large" : "Regular";
+
+        boolean extraCheese = cbExtraCheese.isChecked();
+
+        int quantity = seekBarQuantity.getProgress() + 1;
+
+        String notes = etOrderNotes.getText().toString().trim();
+
+        String extraNotes = "Portion: " + portion
+                + "\nExtra Cheese: " + (extraCheese ? "Yes" : "No")
+                + "\nNotes: " + (notes.isEmpty() ? "None" : notes);
+
+        String orderId = editingOrderId;
+
+        if (orderId == null) {
+            orderId = db.collection("orders").document().getId();
+        }
+
+        OrderModel order = new OrderModel(
+                orderId,
+                customerName,
+                selectedMenu,
+                portion,
+                extraNotes,
+                quantity
+        );
+
+        btnPlaceOrder.setEnabled(false);
+        btnPlaceOrder.setText(
+                editingOrderId == null ? "Placing Order..." : "Updating Order..."
+        );
+
+        db.collection("orders")
+                .document(orderId)
+                .set(order)
+                .addOnSuccessListener(unused -> {
+
+                    String message = editingOrderId == null
+                            ? "Order placed successfully!"
+                            : "Order updated successfully!";
+
+                    Toast.makeText(
+                            OrderActivity.this,
+                            message,
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    Intent intent = new Intent(
+                            OrderActivity.this,
+                            ListActivity.class
+                    );
+
+                    intent.addFlags(
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    );
+
+                    startActivity(intent);
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+
+                    Log.e("QUICKBITE", "Failed to save order", e);
+
+                    btnPlaceOrder.setEnabled(true);
+                    btnPlaceOrder.setText(
+                            editingOrderId == null ? "Place Order" : "Update Order"
+                    );
+
+                    Toast.makeText(
+                            OrderActivity.this,
+                            "Failed: " + e.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
     }
 }

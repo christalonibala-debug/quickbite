@@ -24,9 +24,9 @@
               <option name="connection">
                 <ConnectionSetting>
                   <option name="appId" value="com.example.quickbite" />
-                  <option name="mobileSdkAppId" value="1:174691896974:android:e638692ac8938e2285c3df" />
-                  <option name="projectId" value="quickbite-abdf3" />
-                  <option name="projectNumber" value="174691896974" />
+                  <option name="mobileSdkAppId" value="1:712405119044:android:6b30aef94101d2fc788c11" />
+                  <option name="projectId" value="quickbite1906" />
+                  <option name="projectNumber" value="712405119044" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />
