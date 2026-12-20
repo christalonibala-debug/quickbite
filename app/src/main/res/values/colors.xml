@@ -1,5 +1,18 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="navy">#142B4F</color>
+    <color name="navy_light">#244B78</color>
+
+    <color name="screen_background">#EAF0F7</color>
+    <color name="input_background">#F8FAFC</color>
+    <color name="card_border">#E3E8EF</color>
+
+    <color name="text_primary">#1C293A</color>
+    <color name="text_secondary">#718096</color>
+    <color name="text_muted">#91A0B2</color>
+    <color name="hint">#9AA6B2</color>
 </resources>
