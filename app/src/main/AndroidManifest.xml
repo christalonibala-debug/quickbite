@@ -35,10 +35,6 @@
             android:exported="false"
             android:theme="@style/Theme.Quickbite"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".ListActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
