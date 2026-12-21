@@ -2,6 +2,7 @@ package com.example.quickbite;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -44,12 +45,23 @@ public class MainActivity extends AppCompatActivity {
     private void login() {
 
         String email = etEmail.getText().toString().trim();
-        String password = etPassword.getText().toString();
+        String password = etPassword.getText().toString().trim();
 
-        if (email.isEmpty() || password.isEmpty()) {
-            Toast.makeText(this,
-                    "Please enter email and password",
-                    Toast.LENGTH_SHORT).show();
+        if (email.isEmpty()) {
+            etEmail.setError("Email is required");
+            etEmail.requestFocus();
+            return;
+        }
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError("Please enter a valid email address");
+            etEmail.requestFocus();
+            return;
+        }
+
+        if (password.isEmpty()) {
+            etPassword.setError("Password is required");
+            etPassword.requestFocus();
             return;
         }
 
